@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
 <meta name="theme-color" content="#1f6feb">
-<title>Пикник на 10: список покупок</title>
+<title>Пикник на 10: что купили</title>
 <style>
   :root {
     --bg: #f6f7f9;
@@ -12,9 +12,6 @@
     --ink: #1a1f24;
     --muted: #6b7480;
     --line: #e6e8ec;
-    --accent: #1f6feb;
-    --done: #8a929c;
-    --critical: #e0413a;
   }
   * { box-sizing: border-box; }
   html, body {
@@ -25,7 +22,7 @@
     font: 16px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
     -webkit-text-size-adjust: 100%;
   }
-  body { padding: 12px 12px 96px; max-width: 760px; margin: 0 auto; }
+  body { padding: 12px 12px 48px; max-width: 760px; margin: 0 auto; }
   h1 {
     font-size: 22px;
     margin: 8px 0 4px;
@@ -36,44 +33,6 @@
     font-size: 13px;
     margin: 0 0 12px;
   }
-  .toolbar {
-    position: sticky; top: 0; z-index: 10;
-    background: var(--bg);
-    padding: 8px 0 6px;
-    display: flex; gap: 8px; flex-wrap: wrap; align-items: center;
-    border-bottom: 1px solid var(--line);
-    margin-bottom: 10px;
-  }
-  .pill {
-    border: 1px solid var(--line);
-    background: var(--card);
-    color: var(--ink);
-    padding: 6px 12px;
-    border-radius: 999px;
-    font-size: 13px;
-    cursor: pointer;
-    user-select: none;
-    -webkit-tap-highlight-color: transparent;
-  }
-  .pill.active { background: var(--accent); color: #fff; border-color: var(--accent); }
-  .pill.ghost { background: transparent; }
-  .reset {
-    background: transparent;
-    color: var(--critical);
-    border: 1px solid var(--critical);
-    margin-left: auto;
-  }
-  .reset:active { background: rgba(224,65,58,0.08); }
-  .progress {
-    height: 6px; background: var(--line); border-radius: 4px; overflow: hidden;
-    margin: 4px 0 8px;
-  }
-  .progress > i {
-    display: block; height: 100%;
-    background: var(--accent);
-    width: 0%;
-    transition: width .25s ease;
-  }
   section {
     background: var(--card);
     border: 1px solid var(--line);
@@ -81,40 +40,16 @@
     margin: 10px 0;
     overflow: hidden;
   }
-  section > header {
-    padding: 12px 14px;
-    display: flex; align-items: center; justify-content: space-between;
-    gap: 10px;
-  }
-  section > header h2 {
-    font-size: 16px; margin: 0;
-  }
-  section > header .meta {
-    color: var(--muted); font-size: 13px; white-space: nowrap;
-  }
-  ul { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
+  ul { list-style: none; margin: 0; padding: 0; }
   li {
     padding: 10px 14px;
-    display: flex; align-items: center; gap: 10px;
+    display: flex; align-items: center;
     border-bottom: 1px solid var(--line);
-    min-height: 44px;
+    min-height: 40px;
   }
   li:last-child { border-bottom: 0; }
-  li label {
-    flex: 1;
-    display: flex; align-items: center; gap: 10px;
-    cursor: pointer;
-  }
-  li input[type=checkbox] {
-    width: 22px; height: 22px;
-    accent-color: var(--accent);
-    flex: 0 0 22px;
-    cursor: pointer;
-  }
-  li .name { font-size: 15px; }
-  li .qty { color: var(--muted); font-size: 13px; margin-left: auto; padding-left: 10px; white-space: nowrap; }
-  li.checked .name { color: var(--done); text-decoration: line-through; }
-  li.checked .qty { color: var(--done); }
+  .name { font-size: 15px; }
+  .qty { color: var(--muted); font-size: 13px; margin-left: auto; padding-left: 10px; white-space: nowrap; }
   .group-title {
     color: var(--muted);
     font-size: 12px;
@@ -122,11 +57,9 @@
     letter-spacing: 0.04em;
     padding: 12px 14px 6px;
     background: #fafbfc;
-    border-top: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
   }
-  .footer {
-    margin-top: 18px; color: var(--muted); font-size: 12px; text-align: center;
-  }
+  .group-title:not(:first-child) { border-top: 1px solid var(--line); }
   @media (prefers-color-scheme: dark) {
     :root {
       --bg: #0d1117;
@@ -134,7 +67,6 @@
       --ink: #e6edf3;
       --muted: #8b949e;
       --line: #30363d;
-      --accent: #58a6ff;
     }
     .group-title { background: #11161d; }
   }
@@ -142,195 +74,138 @@
 </head>
 <body>
 
-<h1>🔥 Пикник на 10: что уже куплено</h1>
-<p class="sub">Список по чекам Ленты — отмечайте галкой, что уже погружено / распаковано.</p>
+<h1>🔥 Пикник на 10: что купили</h1>
+<p class="sub">По чекам Ленты, 6 взрослых + 4 детей.</p>
 
-<div class="toolbar">
-  <button class="pill active" data-filter="all">Всё</button>
-  <button class="pill" data-filter="todo">Не отмечено</button>
-  <button class="pill" data-filter="done">Отмечено</button>
-  <button class="pill ghost reset" id="reset">Сбросить</button>
-</div>
-
-<div class="progress"><i id="overall"></i></div>
-
-<section data-kind="bought">
-  <header>
-    <h2>Что куплено</h2>
-    <span class="meta"></span>
-  </header>
+<section>
+  <div class="group-title">Мясо и рыба</div>
   <ul>
-    <div class="group-title">Мясо и рыба</div>
-    <li><label><input type="checkbox"><span class="name">Свинина шея б/к</span><span class="qty">6.12 кг</span></label></li>
-    <li><label><input type="checkbox"><span class="name">Филе бедра ц/б Латифа</span><span class="qty">0.890 кг</span></label></li>
-    <li><label><input type="checkbox"><span class="name">Крыло куриное Петелинка</span><span class="qty">2.063 кг</span></label></li>
-    <li><label><input type="checkbox"><span class="name">Бедро ц/б Петелинка</span><span class="qty">1.716 кг</span></label></li>
-    <li><label><input type="checkbox"><span class="name">Форель радужная потрошёная</span><span class="qty">2.148 кг</span></label></li>
-    <li><label><input type="checkbox"><span class="name">Креветки лангустин с/м</span><span class="qty">1 уп.</span></label></li>
+    <li><span class="name">Свинина шея б/к</span><span class="qty">6.12 кг</span></li>
+    <li><span class="name">Филе бедра ц/б Латифа</span><span class="qty">0.890 кг</span></li>
+    <li><span class="name">Крыло куриное Петелинка</span><span class="qty">2.063 кг</span></li>
+    <li><span class="name">Бедро ц/б Петелинка</span><span class="qty">1.716 кг</span></li>
+    <li><span class="name">Форель радужная потрошёная</span><span class="qty">2.148 кг</span></li>
+    <li><span class="name">Креветки лангустин с/м</span><span class="qty">1 уп.</span></li>
+  </ul>
 
-    <div class="group-title">Уголь и оборудование</div>
-    <li><label><input type="checkbox"><span class="name">Дрова Grillkoff сухие</span><span class="qty">×2</span></label></li>
-    <li><label><input type="checkbox"><span class="name">Решётка-гриль Forester</span><span class="qty">1 шт</span></label></li>
-    <li><label><input type="checkbox"><span class="name">Средство для розжига Лента</span><span class="qty">×3</span></label></li>
-    <li><label><input type="checkbox"><span class="name">Уголь 365 дней древесный</span><span class="qty">×2</span></label></li>
-    <li><label><input type="checkbox"><span class="name">Брикеты Giardino древесные</span><span class="qty">×2</span></label></li>
-    <li><label><input type="checkbox"><span class="name">Набор шампуров Giardino</span><span class="qty">1 наб.</span></label></li>
-    <li><label><input type="checkbox"><span class="name">Кубики длительного горения</span><span class="qty">1 уп.</span></label></li>
-    <li><label><input type="checkbox"><span class="name">Опахало Beep Giardino</span><span class="qty">1 шт</span></label></li>
+  <div class="group-title">Уголь и оборудование</div>
+  <ul>
+    <li><span class="name">Дрова Grillkoff сухие</span><span class="qty">×2</span></li>
+    <li><span class="name">Решётка-гриль Forester</span><span class="qty">1 шт</span></li>
+    <li><span class="name">Средство для розжига Лента</span><span class="qty">×3</span></li>
+    <li><span class="name">Уголь 365 дней древесный</span><span class="qty">×2</span></li>
+    <li><span class="name">Брикеты Giardino древесные</span><span class="qty">×2</span></li>
+    <li><span class="name">Набор шампуров Giardino</span><span class="qty">1 наб.</span></li>
+    <li><span class="name">Кубики длительного горения</span><span class="qty">1 уп.</span></li>
+    <li><span class="name">Опахало Beep Giardino</span><span class="qty">1 шт</span></li>
+  </ul>
 
-    <div class="group-title">Соусы и маринады</div>
-    <li><label><input type="checkbox"><span class="name">Heinz терияки</span><span class="qty">1 уп.</span></label></li>
-    <li><label><input type="checkbox"><span class="name">Heinz баффало</span><span class="qty">1 уп.</span></label></li>
-    <li><label><input type="checkbox"><span class="name">Кетчуп Heinz итальянский</span><span class="qty">1 уп.</span></label></li>
-    <li><label><input type="checkbox"><span class="name">Calve тартар</span><span class="qty">1 уп.</span></label></li>
-    <li><label><input type="checkbox"><span class="name">Calve горчичный</span><span class="qty">1 уп.</span></label></li>
-    <li><label><input type="checkbox"><span class="name">Kisoy кисло-сладкий</span><span class="qty">210 г</span></label></li>
-    <li><label><input type="checkbox"><span class="name">Махеевъ сычуаньский</span><span class="qty">1 уп.</span></label></li>
-    <li><label><input type="checkbox"><span class="name">Sen Soy соевый</span><span class="qty">1 уп.</span></label></li>
-    <li><label><input type="checkbox"><span class="name">Майонез Слобода провансаль</span><span class="qty">1 уп.</span></label></li>
-    <li><label><input type="checkbox"><span class="name">Горчица 365 дней</span><span class="qty">1 уп.</span></label></li>
+  <div class="group-title">Соусы и маринады</div>
+  <ul>
+    <li><span class="name">Heinz терияки</span><span class="qty">1 уп.</span></li>
+    <li><span class="name">Heinz баффало</span><span class="qty">1 уп.</span></li>
+    <li><span class="name">Кетчуп Heinz итальянский</span><span class="qty">1 уп.</span></li>
+    <li><span class="name">Calve тартар</span><span class="qty">1 уп.</span></li>
+    <li><span class="name">Calve горчичный</span><span class="qty">1 уп.</span></li>
+    <li><span class="name">Kisoy кисло-сладкий</span><span class="qty">210 г</span></li>
+    <li><span class="name">Махеевъ сычуаньский</span><span class="qty">1 уп.</span></li>
+    <li><span class="name">Sen Soy соевый</span><span class="qty">1 уп.</span></li>
+    <li><span class="name">Майонез Слобода провансаль</span><span class="qty">1 уп.</span></li>
+    <li><span class="name">Горчица 365 дней</span><span class="qty">1 уп.</span></li>
+  </ul>
 
-    <div class="group-title">Приправы и соль</div>
-    <li><label><input type="checkbox"><span class="name">Kotanyi смесь</span><span class="qty">1 уп.</span></label></li>
-    <li><label><input type="checkbox"><span class="name">Kotanyi для курицы</span><span class="qty">×2</span></label></li>
-    <li><label><input type="checkbox"><span class="name">Bonvida хмели-сунели</span><span class="qty">1 уп.</span></label></li>
-    <li><label><input type="checkbox"><span class="name">Соль экстра йодированная</span><span class="qty">1 уп.</span></label></li>
+  <div class="group-title">Приправы и соль</div>
+  <ul>
+    <li><span class="name">Kotanyi смесь</span><span class="qty">1 уп.</span></li>
+    <li><span class="name">Kotanyi для курицы</span><span class="qty">×2</span></li>
+    <li><span class="name">Bonvida хмели-сунели</span><span class="qty">1 уп.</span></li>
+    <li><span class="name">Соль экстра йодированная</span><span class="qty">1 уп.</span></li>
+  </ul>
 
-    <div class="group-title">Овощи к мясу</div>
-    <li><label><input type="checkbox"><span class="name">Кукуруза</span><span class="qty">1.800 кг</span></label></li>
-    <li><label><input type="checkbox"><span class="name">Перец жёлтый</span><span class="qty">0.436 кг</span></label></li>
-    <li><label><input type="checkbox"><span class="name">Лимоны</span><span class="qty">0.392 кг</span></label></li>
+  <div class="group-title">Овощи к мясу</div>
+  <ul>
+    <li><span class="name">Кукуруза</span><span class="qty">1.800 кг</span></li>
+    <li><span class="name">Перец жёлтый</span><span class="qty">0.436 кг</span></li>
+    <li><span class="name">Лимоны</span><span class="qty">0.392 кг</span></li>
+  </ul>
 
-    <div class="group-title">Хлеб для гриля</div>
-    <li><label><input type="checkbox"><span class="name">Пита Каравай</span><span class="qty">128 г × 4</span></label></li>
-    <li><label><input type="checkbox"><span class="name">Лаваш рижский</span><span class="qty">×2</span></label></li>
+  <div class="group-title">Хлеб для гриля</div>
+  <ul>
+    <li><span class="name">Пита Каравай</span><span class="qty">128 г × 4</span></li>
+    <li><span class="name">Лаваш рижский</span><span class="qty">×2</span></li>
+  </ul>
 
-    <div class="group-title">К костру</div>
-    <li><label><input type="checkbox"><span class="name">Маршмеллоу Лента</span><span class="qty">×3</span></label></li>
-    <li><label><input type="checkbox"><span class="name">Маршмеллоу Ваумяу!</span><span class="qty">1 уп.</span></label></li>
+  <div class="group-title">К костру</div>
+  <ul>
+    <li><span class="name">Маршмеллоу Лента</span><span class="qty">×3</span></li>
+    <li><span class="name">Маршмеллоу Ваумяу!</span><span class="qty">1 уп.</span></li>
+  </ul>
 
-    <div class="group-title">Колбасы и сыры</div>
-    <li><label><input type="checkbox"><span class="name">Бекон Дымов сырокопчёный</span><span class="qty">1 уп.</span></label></li>
-    <li><label><input type="checkbox"><span class="name">Хамон Ремит окорок вяленый</span><span class="qty">×2</span></label></li>
-    <li><label><input type="checkbox"><span class="name">Колбаса Черкизовская пр. салями</span><span class="qty">×2</span></label></li>
-    <li><label><input type="checkbox"><span class="name">Колбаса Черк. ассорти сервелат</span><span class="qty">×2</span></label></li>
-    <li><label><input type="checkbox"><span class="name">Сосиски Bonvida венские</span><span class="qty">1 уп.</span></label></li>
-    <li><label><input type="checkbox"><span class="name">Ветчина Casademont палочки</span><span class="qty">1 уп.</span></label></li>
-    <li><label><input type="checkbox"><span class="name">Колбаса Casademont мортаделла</span><span class="qty">1 уп.</span></label></li>
-    <li><label><input type="checkbox"><span class="name">Сыр Тысяча Озёр сливочный</span><span class="qty">×4</span></label></li>
-    <li><label><input type="checkbox"><span class="name">Сыр Hochland Almette</span><span class="qty">1 уп.</span></label></li>
+  <div class="group-title">Колбасы и сыры</div>
+  <ul>
+    <li><span class="name">Бекон Дымов сырокопчёный</span><span class="qty">1 уп.</span></li>
+    <li><span class="name">Хамон Ремит окорок вяленый</span><span class="qty">×2</span></li>
+    <li><span class="name">Колбаса Черкизовская пр. салями</span><span class="qty">×2</span></li>
+    <li><span class="name">Колбаса Черк. ассорти сервелат</span><span class="qty">×2</span></li>
+    <li><span class="name">Сосиски Bonvida венские</span><span class="qty">1 уп.</span></li>
+    <li><span class="name">Ветчина Casademont палочки</span><span class="qty">1 уп.</span></li>
+    <li><span class="name">Колбаса Casademont мортаделла</span><span class="qty">1 уп.</span></li>
+    <li><span class="name">Сыр Тысяча Озёр сливочный</span><span class="qty">×4</span></li>
+    <li><span class="name">Сыр Hochland Almette</span><span class="qty">1 уп.</span></li>
+  </ul>
 
-    <div class="group-title">Свежее</div>
-    <li><label><input type="checkbox"><span class="name">Томаты Махитос</span><span class="qty">0.984 кг</span></label></li>
-    <li><label><input type="checkbox"><span class="name">Огурцы среднеплодные</span><span class="qty">0.948 кг</span></label></li>
-    <li><label><input type="checkbox"><span class="name">Яблоки Гренни Смит</span><span class="qty">0.770 кг</span></label></li>
-    <li><label><input type="checkbox"><span class="name">Яйцо куриное Лента FRE</span><span class="qty">1 уп.</span></label></li>
-    <li><label><input type="checkbox"><span class="name">Молоко Простоквашино</span><span class="qty">1 уп.</span></label></li>
+  <div class="group-title">Свежее</div>
+  <ul>
+    <li><span class="name">Томаты Махитос</span><span class="qty">0.984 кг</span></li>
+    <li><span class="name">Огурцы среднеплодные</span><span class="qty">0.948 кг</span></li>
+    <li><span class="name">Яблоки Гренни Смит</span><span class="qty">0.770 кг</span></li>
+    <li><span class="name">Яйцо куриное Лента FRE</span><span class="qty">1 уп.</span></li>
+    <li><span class="name">Молоко Простоквашино</span><span class="qty">1 уп.</span></li>
+  </ul>
 
-    <div class="group-title">Завтраки и хлеб</div>
-    <li><label><input type="checkbox"><span class="name">Булочка Bagerstat</span><span class="qty">×3</span></label></li>
-    <li><label><input type="checkbox"><span class="name">Готовый завтрак Хрутка Duo</span><span class="qty">1 уп.</span></label></li>
-    <li><label><input type="checkbox"><span class="name">Йогурт Epica</span><span class="qty">×4</span></label></li>
-    <li><label><input type="checkbox"><span class="name">Багет традиционный 230</span><span class="qty">1 шт</span></label></li>
-    <li><label><input type="checkbox"><span class="name">Хлеб тостовый ржаной</span><span class="qty">1 уп.</span></label></li>
+  <div class="group-title">Завтраки и хлеб</div>
+  <ul>
+    <li><span class="name">Булочка Bagerstat</span><span class="qty">×3</span></li>
+    <li><span class="name">Готовый завтрак Хрутка Duo</span><span class="qty">1 уп.</span></li>
+    <li><span class="name">Йогурт Epica</span><span class="qty">×4</span></li>
+    <li><span class="name">Багет традиционный 230</span><span class="qty">1 шт</span></li>
+    <li><span class="name">Хлеб тостовый ржаной</span><span class="qty">1 уп.</span></li>
+  </ul>
 
-    <div class="group-title">Сладости и снеки</div>
-    <li><label><input type="checkbox"><span class="name">Шоколад Kinder Chocolate</span><span class="qty">×2</span></label></li>
-    <li><label><input type="checkbox"><span class="name">Kinder 8 шт</span><span class="qty">×2</span></label></li>
-    <li><label><input type="checkbox"><span class="name">Schogetten Hazelnut</span><span class="qty">1 уп.</span></label></li>
-    <li><label><input type="checkbox"><span class="name">Шоколад Особый экстрамолочный</span><span class="qty">1 уп.</span></label></li>
-    <li><label><input type="checkbox"><span class="name">Milka пористый</span><span class="qty">1 уп.</span></label></li>
-    <li><label><input type="checkbox"><span class="name">Mars Max нуга/карамель</span><span class="qty">1 уп.</span></label></li>
-    <li><label><input type="checkbox"><span class="name">Мармелад Fruittella</span><span class="qty">×4</span></label></li>
-    <li><label><input type="checkbox"><span class="name">Чипсы Pringles</span><span class="qty">1 уп.</span></label></li>
-    <li><label><input type="checkbox"><span class="name">Фисташки жареные солёные</span><span class="qty">192 г</span></label></li>
-    <li><label><input type="checkbox"><span class="name">Тараллини Nina Farina</span><span class="qty">×2</span></label></li>
-    <li><label><input type="checkbox"><span class="name">Конфеты Scandic</span><span class="qty">1 уп.</span></label></li>
-    <li><label><input type="checkbox"><span class="name">Карамель Chupa Chups M</span><span class="qty">×6</span></label></li>
-    <li><label><input type="checkbox"><span class="name">Карамель Chupa Chups Фру</span><span class="qty">×2</span></label></li>
-    <li><label><input type="checkbox"><span class="name">Снеки Кузя Лакомка кукурузные</span><span class="qty">1 уп.</span></label></li>
+  <div class="group-title">Сладости и снеки</div>
+  <ul>
+    <li><span class="name">Шоколад Kinder Chocolate</span><span class="qty">×2</span></li>
+    <li><span class="name">Kinder 8 шт</span><span class="qty">×2</span></li>
+    <li><span class="name">Schogetten Hazelnut</span><span class="qty">1 уп.</span></li>
+    <li><span class="name">Шоколад Особый экстрамолочный</span><span class="qty">1 уп.</span></li>
+    <li><span class="name">Milka пористый</span><span class="qty">1 уп.</span></li>
+    <li><span class="name">Mars Max нуга/карамель</span><span class="qty">1 уп.</span></li>
+    <li><span class="name">Мармелад Fruittella</span><span class="qty">×4</span></li>
+    <li><span class="name">Чипсы Pringles</span><span class="qty">1 уп.</span></li>
+    <li><span class="name">Фисташки жареные солёные</span><span class="qty">192 г</span></li>
+    <li><span class="name">Тараллини Nina Farina</span><span class="qty">×2</span></li>
+    <li><span class="name">Конфеты Scandic</span><span class="qty">1 уп.</span></li>
+    <li><span class="name">Карамель Chupa Chups M</span><span class="qty">×6</span></li>
+    <li><span class="name">Карамель Chupa Chups Фру</span><span class="qty">×2</span></li>
+    <li><span class="name">Снеки Кузя Лакомка кукурузные</span><span class="qty">1 уп.</span></li>
+  </ul>
 
-    <div class="group-title">Напитки</div>
-    <li><label><input type="checkbox"><span class="name">Ride ананас</span><span class="qty">×2</span></label></li>
-    <li><label><input type="checkbox"><span class="name">Ride черешня</span><span class="qty">1 шт</span></label></li>
-    <li><label><input type="checkbox"><span class="name">Чай Greenfield</span><span class="qty">1 уп.</span></label></li>
-    <li><label><input type="checkbox"><span class="name">Вода 365 дней</span><span class="qty">×5</span></label></li>
+  <div class="group-title">Напитки</div>
+  <ul>
+    <li><span class="name">Ride ананас</span><span class="qty">×2</span></li>
+    <li><span class="name">Ride черешня</span><span class="qty">1 шт</span></li>
+    <li><span class="name">Чай Greenfield</span><span class="qty">1 уп.</span></li>
+    <li><span class="name">Вода 365 дней</span><span class="qty">×5</span></li>
+  </ul>
 
-    <div class="group-title">Хозтовары и антикомар</div>
-    <li><label><input type="checkbox"><span class="name">Mosquitall спрей</span><span class="qty">1 шт</span></label></li>
-    <li><label><input type="checkbox"><span class="name">Свеча антимоскитная Active</span><span class="qty">1 шт</span></label></li>
-    <li><label><input type="checkbox"><span class="name">Салфетки бумажные Лента</span><span class="qty">1 уп.</span></label></li>
-    <li><label><input type="checkbox"><span class="name">Пакет Лента 12 кг</span><span class="qty">1 шт</span></label></li>
+  <div class="group-title">Хозтовары и антикомар</div>
+  <ul>
+    <li><span class="name">Mosquitall спрей</span><span class="qty">1 шт</span></li>
+    <li><span class="name">Свеча антимоскитная Active</span><span class="qty">1 шт</span></li>
+    <li><span class="name">Салфетки бумажные Лента</span><span class="qty">1 уп.</span></li>
+    <li><span class="name">Пакет Лента 12 кг</span><span class="qty">1 шт</span></li>
   </ul>
 </section>
 
-<p class="footer">Прогресс хранится локально в этом браузере.</p>
-
-<script>
-  const KEY = 'picnic-list-v2';
-  const state = JSON.parse(localStorage.getItem(KEY) || '{}');
-
-  function itemId(li, idx) {
-    const name = li.querySelector('.name')?.textContent?.trim() || '';
-    const qty = li.querySelector('.qty')?.textContent?.trim() || '';
-    return name + '|' + qty + '|' + idx;
-  }
-
-  function applyFilter() {
-    const f = document.querySelector('.pill.active')?.dataset.filter || 'all';
-    document.querySelectorAll('li').forEach(li => {
-      const checked = li.classList.contains('checked');
-      if (f === 'todo' && checked) li.style.display = 'none';
-      else if (f === 'done' && !checked) li.style.display = 'none';
-      else li.style.display = '';
-    });
-  }
-
-  function updateMeta() {
-    let totalAll = 0, doneAll = 0;
-    document.querySelectorAll('section').forEach(sec => {
-      const items = sec.querySelectorAll('li');
-      const done = sec.querySelectorAll('li.checked').length;
-      totalAll += items.length; doneAll += done;
-      const meta = sec.querySelector('header .meta');
-      if (meta) meta.textContent = `${done} / ${items.length}`;
-    });
-    const pct = totalAll ? Math.round(doneAll / totalAll * 100) : 0;
-    document.getElementById('overall').style.width = pct + '%';
-    document.title = `🛒 ${doneAll}/${totalAll} · Пикник на 10`;
-  }
-
-  document.querySelectorAll('li').forEach((li, idx) => {
-    const id = itemId(li, idx);
-    li.dataset.id = id;
-    const cb = li.querySelector('input[type=checkbox]');
-    if (id in state) cb.checked = state[id];
-    if (cb.checked) li.classList.add('checked');
-    cb.addEventListener('change', () => {
-      li.classList.toggle('checked', cb.checked);
-      state[id] = cb.checked;
-      localStorage.setItem(KEY, JSON.stringify(state));
-      updateMeta();
-      applyFilter();
-    });
-  });
-
-  document.querySelectorAll('.pill[data-filter]').forEach(p => {
-    p.addEventListener('click', () => {
-      document.querySelectorAll('.pill[data-filter]').forEach(x => x.classList.remove('active'));
-      p.classList.add('active');
-      applyFilter();
-    });
-  });
-
-  document.getElementById('reset').addEventListener('click', () => {
-    if (!confirm('Сбросить все галочки?')) return;
-    localStorage.removeItem(KEY);
-    location.reload();
-  });
-
-  updateMeta();
-  applyFilter();
-</script>
 </body>
 </html>
